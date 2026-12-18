@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trip planner</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fcd116">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 2%22%3E%3Crect width=%223%22 height=%221%22 fill=%22%23fcd116%22/%3E%3Crect y=%221%22 width=%223%22 height=%22.5%22 fill=%22%230b3d91%22/%3E%3Crect y=%221.5%22 width=%223%22 height=%22.5%22 fill=%22%23ce1126%22/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Colombia">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:#f2f4fb;--card:#fff;--ink:#1d1633;--soft:#5d5880;--line:#e4e2f0;--field:#fff;--fieldline:#d6d3e6;
+ --yel:#fcd116;--blu:#0b3d91;--red:#ce1126;--pink:#ff5c8a;--tur:#13b5ab;--ora:#ff8a1f;--grn:#2fa864;--pur:#7a4fd6;
+ --dy:#ff5c8a;--si:#13b5ab;--r:22px;--shadow:0 1px 0 rgba(29,22,51,.06),0 8px 24px rgba(29,22,51,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#141029;--card:#211b3e;--ink:#f5f2ff;--soft:#b8b1d9;--line:#352d5c;--field:#2b2450;--fieldline:#463d74;--shadow:0 1px 0 rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}
+h3{font-size:20px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.muted{color:var(--soft)}
+.small{font-size:14px}
+input,select,textarea{background:var(--field);border:2px solid var(--fieldline);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:76px;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--blu);outline:none}
+@media (prefers-color-scheme:dark){input:focus,select:focus,textarea:focus{border-color:var(--yel)}}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.y{background:var(--yel);color:#1d1633}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.link{background:none;border:0;padding:6px 2px;min-height:36px;text-decoration:underline;color:var(--soft);font-size:14px}
+
+/* top bar + tabs */
+.top{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:4px solid var(--yel);box-shadow:var(--shadow)}
+.top .in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:8px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Baloo 2";font-weight:800;font-size:20px;white-space:nowrap}
+.flag{width:26px;height:18px;border-radius:4px;background:linear-gradient(#fcd116 0 50%,#0b3d91 50% 75%,#ce1126 75%);flex:none}
+.tabs{display:flex;gap:4px;list-style:none;margin:0 auto;padding:0}
+.tabs a{display:flex;align-items:center;gap:7px;padding:9px 15px;min-height:44px;border-radius:999px;text-decoration:none;font-weight:700;font-size:15px;color:var(--soft)}
+.tabs a:hover{background:var(--line);color:var(--ink)}
+.tabs a[aria-current="page"]{background:var(--blu);color:#fff}
+.tabs svg{width:19px;height:19px;flex:none}
+.me{display:flex;align-items:center;gap:6px;margin-left:auto}
+.me button{border:2px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:14px}
+.me button[aria-pressed="true"].d{background:var(--dy);border-color:var(--dy);color:#fff}
+.me button[aria-pressed="true"].s{background:var(--si);border-color:var(--si);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+.dot.live{background:var(--grn);box-shadow:0 0 0 4px rgba(47,168,100,.18)}
+@media (max-width:760px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .top .in{padding:8px 14px}
+ .brand span:not(.flag){display:none}
+ .tabs{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--card);border-top:4px solid var(--yel);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(29,22,51,.12)}
+ .tabs li{flex:1}
+ .tabs a{flex-direction:column;gap:2px;font-size:12px;padding:6px 2px;min-height:54px;justify-content:center;border-radius:16px}
+}
+
+main{max-width:1200px;margin:0 auto;padding:22px max(4vw,14px) 60px}
+.view{display:none}
+.view.on{display:block}
+.card{background:var(--card);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.card>h3{margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.vh p{max-width:640px}
+.grid{display:grid;gap:18px}
+@media (min-width:900px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1.25fr 1fr}.span{grid-column:1/-1}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(180deg,#ff8a1f 0%,#ff5c8a 48%,#7a4fd6 100%);color:#fff;min-height:330px;margin-bottom:18px}
+.hero svg.scene{position:absolute;inset:auto 0 0 0;width:100%;height:62%}
+.hero .txt{position:relative;z-index:1;padding:26px 26px 150px;max-width:760px}
+.hero h1{font-size:clamp(40px,7vw,72px);font-weight:800;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(29,22,51,.18)}
+.hero .sub{font-size:17px;font-weight:500;margin-top:6px;max-width:560px}
+.count{display:inline-flex;align-items:baseline;gap:8px;background:#fff;color:#1d1633;border-radius:18px;padding:8px 16px;margin-top:16px;box-shadow:0 5px 0 rgba(29,22,51,.16)}
+.count b{font-family:"Baloo 2";font-size:34px;line-height:1}
+.count span{font-weight:700}
+@media (max-width:760px){.hero{min-height:300px;border-radius:22px}.hero .txt{padding:20px 18px 130px}}
+
+/* day strip */
+.strip{display:grid;grid-template-columns:repeat(10,minmax(64px,1fr));gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.chipday{border:0;border-radius:16px;padding:9px 4px;text-align:center;color:#1d1633;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-weight:700}
+.chipday small{font-size:12px;font-weight:700;opacity:.8}
+.chipday b{font-family:"Baloo 2";font-size:24px;line-height:1.05}
+.chipday.today{outline:3px solid var(--ink);outline-offset:2px}
+.t-arrive{background:var(--yel)}.t-explore{background:#7fd39a}.t-work{background:#b9a6ff}.t-pto{background:#ffb26b}.t-travel{background:#7cc8ff}.t-depart{background:#d6cfe6}
+
+/* next up */
+.todo li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.todo li:first-child{border-top:0}
+.todo ul{list-style:none;margin:0;padding:0}
+.due{font-size:13px;font-weight:700;color:var(--red);white-space:nowrap}
+@media (prefers-color-scheme:dark){.due{color:#ff8aa4}}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--line)}
+
+/* lanes */
+.lanes{display:grid;gap:10px;margin-top:6px}
+.lane{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center}
+.lane .who{font-weight:800;font-size:14px}
+.track{position:relative;height:34px;border-radius:10px;background:var(--line)}
+.seg{position:absolute;top:4px;bottom:4px;border-radius:7px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;padding:0 6px}
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-left:72px}
+.nowline{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px}
+
+/* stays */
+.stays{display:grid;gap:12px}
+.stay{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;border:2px solid var(--line)}
+.stay .when{border-radius:12px;padding:6px 10px;text-align:center;font-weight:800;font-size:13px;color:#1d1633;min-width:76px}
+.stay b{display:block}
+.slinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.slinks a{font-size:13px;font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;display:inline-flex;align-items:center}
+.slinks a:hover{border-color:var(--blu)}
+.stay .amt{text-align:right;font-weight:800;white-space:nowrap}
+.stay .amt small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+@media (max-width:520px){.stay{grid-template-columns:auto 1fr}.stay .amt{grid-column:2;text-align:left}}
+
+/* bars */
+.bar{display:flex;height:18px;border-radius:999px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* ideas */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fchip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.icards{columns:3 300px;column-gap:16px}
+.idea{break-inside:avoid;margin:0 0 16px;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:16px;border-top:6px solid var(--k,#888);display:grid;gap:8px}
+.idea.done{opacity:.62}
+.idea.done h4{text-decoration:line-through}
+.idea h4{font-size:18px;font-family:"Baloo 2";font-weight:700;margin:0;line-height:1.15}
+.idea .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.k-do{--k:var(--blu)}.k-eat{--k:var(--ora)}.k-night{--k:var(--pur)}.k-chill{--k:var(--grn)}
+.both{background:var(--yel);color:#1d1633}
+.hearts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.heart{border:2px solid var(--line);background:transparent;border-radius:999px;padding:4px 10px;min-height:38px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.heart svg{width:16px;height:16px}
+.heart.on.d{background:var(--dy);border-color:var(--dy);color:#fff}
+.heart.on.s{background:var(--si);border-color:var(--si);color:#fff}
+.irow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.irow select{width:auto;min-height:38px;padding:5px 10px;font-size:14px;flex:1;min-width:130px}
+.tick{border:2px solid var(--line);background:transparent;border-radius:999px;padding:4px 12px;min-height:38px;font-size:14px;font-weight:700}
+.tick.on{background:var(--grn);border-color:var(--grn);color:#fff}
+.by{font-size:12px;color:var(--soft)}
+.addform{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.addform .full{grid-column:1/-1}
+@media (max-width:600px){.addform{grid-template-columns:1fr}}
+details.add{background:var(--card);border-radius:20px;box-shadow:var(--shadow);margin-bottom:18px}
+details.add summary{list-style:none;padding:16px 20px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px}
+details.add summary::-webkit-details-marker{display:none}
+details.add summary .plus{width:30px;height:30px;border-radius:50%;background:var(--yel);color:#1d1633;display:grid;place-items:center;font-size:22px;line-height:1}
+details.add[open] summary .plus{transform:rotate(45deg)}
+details.add .body{padding:0 20px 20px}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
+
+/* days */
+.dcards{display:grid;gap:16px}
+@media (min-width:1000px){.dcards{grid-template-columns:1fr 1fr}}
+.dcard{scroll-margin-top:90px;display:grid;gap:12px}
+.dhead{display:flex;gap:12px;align-items:center}
+.dbadge{border-radius:16px;padding:8px 10px;text-align:center;color:#1d1633;min-width:68px}
+.dbadge small{display:block;font-weight:800;font-size:12px}
+.dbadge b{font-family:"Baloo 2";font-size:28px;line-height:1}
+.dhead h3{margin:0}
+.anchors{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.anchors li{display:flex;gap:9px;align-items:flex-start;font-size:15px}
+.anchors svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--soft)}
+.sleep{font-size:14px;background:var(--line);border-radius:12px;padding:8px 12px}
+.pinned{display:flex;flex-wrap:wrap;gap:6px}
+.pin{border:0;border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:700;color:#fff;background:var(--k,#888)}
+.pin.done{text-decoration:line-through;opacity:.7}
+.addpin{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-style:dashed}
+
+/* money */
+.big{font-family:"Baloo 2";font-weight:800;font-size:clamp(40px,6vw,58px);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.stats div{background:var(--bg);border-radius:16px;padding:12px}
+.stats b{display:block;font-family:"Baloo 2";font-size:24px;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+@media (max-width:520px){.stats{grid-template-columns:1fr 1fr}.stats div:last-child{grid-column:1/-1}}
+.status{margin-top:12px;border-radius:14px;padding:10px 14px;font-weight:700}
+.status.ok{background:rgba(47,168,100,.14)}.status.tight{background:rgba(252,209,22,.28)}.status.over{background:rgba(206,17,38,.14)}
+.exp{list-style:none;margin:0;padding:0}
+.exp li{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.exp li:first-child{border-top:0}
+.who-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.exp .amt{font-weight:800;text-align:right}
+.exp .amt small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.x{border:0;background:transparent;color:var(--soft);font-size:22px;width:40px;height:40px;border-radius:50%}
+.x:hover{background:var(--line)}
+.seg2{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg2 button{border:0;background:transparent;padding:8px 12px;min-height:40px;font-weight:700}
+.seg2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.pgroup{margin:16px 0 6px;font-weight:800;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.pgroup span{display:flex;align-items:center;gap:8px}
+.pgroup i{width:12px;height:12px;border-radius:3px}
+.prow{display:grid;grid-template-columns:1fr 110px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prow small{display:block;color:var(--soft);font-size:13px;font-weight:500}
+.prow input{text-align:right}
+.prow input.chg{border-color:var(--pink)}
+.mini{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:4px}
+.mini i{display:block;height:100%}
+.conv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.conv span{padding-bottom:12px;font-weight:800}
+
+/* prep */
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.checks li:first-child{border-top:0}
+.checks input[type=checkbox]{width:24px;height:24px;min-height:0;margin:2px 0 0;accent-color:var(--grn);flex:none}
+.checks label{flex:1;cursor:pointer}
+.checks li.done label>span{text-decoration:line-through;color:var(--soft)}
+.prog{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin:4px 0 6px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--yel),var(--ora),var(--pink));transition:width .35s}
+.vault{display:grid;gap:12px}
+.vitem{border:2px solid var(--line);border-radius:16px;padding:14px}
+.vitem dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:8px 0 0;font-size:14px}
+.vitem dt{color:var(--soft)}
+.vitem dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.flagnote{font-size:13px;background:rgba(252,209,22,.25);border-radius:10px;padding:8px 10px;margin-top:8px}
+.copy{border:0;background:var(--line);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px;min-height:28px}
+.share{background:linear-gradient(135deg,var(--blu),#3b2a8f);color:#fff}
+.share .muted{color:#d9d3ff}
+.share ol{margin:8px 0 0;padding-left:20px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:18px;text-align:center;color:var(--soft)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media (max-width:760px){.toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.ask{position:fixed;inset:0;background:rgba(20,16,41,.55);display:none;place-items:center;z-index:70;padding:20px}
+.ask.on{display:grid}
+.ask .card{max-width:380px;text-align:center}
+.ask .row{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.ask .row button{flex:1;padding:14px;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <a class="brand" href="#home"><span class="flag" aria-hidden="true"></span><span>Medellín → Jardín</span></a>
+ <ul class="tabs" id="tabs">
+  <li><a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a></li>
+  <li><a href="#days"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Days</a></li>
+  <li><a href="#ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-9.3-8.6C1 9 3 5 6.6 5c2 0 3.4 1.1 4.4 2.6C12 6.1 13.4 5 15.4 5 19 5 21 9 19.3 12.4 17 16.6 12 21 12 21z"/></svg>Ideas</a></li>
+  <li><a href="#money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c-1-1-5-1.3-5 1 0 2.5 5 1.3 5 3.5 0 2.3-4 2-5 .8"/></svg>Money</a></li>
+  <li><a href="#prep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Prep</a></li>
+ </ul>
+ <div class="me" role="group" aria-label="Who is using the planner">
+  <span class="dot" id="sdot" title="Saving"></span>
+  <button class="d" data-me="dyana" aria-pressed="false">Dyana</button>
+  <button class="s" data-me="simon" aria-pressed="false">Simon</button>
+ </div>
+</div></header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home" aria-labelledby="h-home">
+ <div class="hero">
+  <div class="txt">
+   <h1 id="h-home">Medellín → Jardín</h1>
+   <p class="sub" id="sub"></p>
+   <div class="count" id="count"><b>…</b><span></span></div>
+  </div>
+  <svg class="scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fbf73"/><stop offset="1" stop-color="#1f7a45"/></linearGradient></defs>
+   <circle cx="1010" cy="70" r="52" fill="#fff4b0" opacity=".85"/>
+   <path d="M0 150 C140 70 260 100 380 62 C520 18 640 92 760 56 C900 16 1040 76 1200 46 V300 H0Z" fill="#7fd39a" opacity=".5"/>
+   <path d="M0 190 C160 118 300 146 430 108 C560 72 690 138 820 100 C960 62 1080 118 1200 92 V300 H0Z" fill="url(#mt)"/>
+   <path d="M40 96 L1160 28" stroke="#1d1633" stroke-width="2.5" opacity=".7"/>
+   <g transform="translate(720 56)"><line x1="0" y1="-8" x2="0" y2="6" stroke="#1d1633" stroke-width="2"/><rect x="-16" y="6" width="32" height="24" rx="6" fill="#ce1126"/><rect x="-11" y="11" width="9" height="9" rx="2" fill="#bfe9ff"/><rect x="2" y="11" width="9" height="9" rx="2" fill="#bfe9ff"/></g>
+   <g transform="translate(330 80)"><line x1="0" y1="-8" x2="0" y2="6" stroke="#1d1633" stroke-width="2"/><rect x="-16" y="6" width="32" height="24" rx="6" fill="#fcd116"/><rect x="-11" y="11" width="9" height="9" rx="2" fill="#bfe9ff"/><rect x="2" y="11" width="9" height="9" rx="2" fill="#bfe9ff"/></g>
+   <g id="houses"></g>
+  </svg>
+ </div>
+
+ <div class="card" style="margin-bottom:18px">
+  <h3>Ten days at a glance <span class="muted small" style="font-family:'DM Sans';font-weight:500">Tap a day to open it</span></h3>
+  <div class="strip" id="strip"></div>
+ </div>
+
+ <div class="grid g3">
+  <div class="card todo" id="nowcard"></div>
+  <div class="card" id="moneyglance"></div>
+  <div class="card span">
+   <h3>Arrival day, in Medellín time</h3>
+   <p class="muted small">Sat Mar 6. You both take off early. You land first and have the day; Simon lands in the evening after a stop in Bogotá.</p>
+   <div class="lanes" id="lanes"></div>
+  </div>
+  <div class="card">
+   <h3>Where we sleep</h3>
+   <div class="stays" id="stays"></div>
+  </div>
+  <div class="card">
+   <h3>Both of you want these</h3>
+   <div id="bothlist"></div>
+  </div>
+  <div class="card">
+   <h3>Handy in Colombia</h3>
+   <ul class="anchors" style="gap:10px">
+    <li><b style="min-width:92px">Emergency</b><span>Call 123 from any phone.</span></li>
+    <li><b style="min-width:92px">Airport taxi</b><span>About COP 110,000 to 132,000 ($32 to $38). The airport (MDE) is in Rionegro, about 45 minutes out.</span></li>
+    <li><b style="min-width:92px">Check-Mig</b><span>Free entry form, done 72 to 1 hours before each flight in and out. Only use the official migracioncolombia.gov.co site.</span></li>
+    <li><b style="min-width:92px">Plugs</b><span>Same as the US (110V). Simon needs an adapter for his Argentine plugs.</span></li>
+   </ul>
+   <div class="conv" style="margin-top:14px">
+    <label class="f">Pesos<input id="cv-cop" inputmode="decimal" placeholder="50,000"></label>
+    <span>=</span>
+    <label class="f">Dollars<input id="cv-usd" inputmode="decimal" placeholder="14.45"></label>
+   </div>
+   <p class="muted small" style="margin-top:6px" id="cv-note"></p>
+  </div>
+  <div class="card share">
+   <h3>Send this to Simon</h3>
+   <p class="muted">This planner is your own little website. Anyone with your trip link can open it and add ideas, hearts and expenses, so only send it to Simon. No accounts or apps needed.</p>
+   <p style="margin-top:12px"><button class="btn y" id="sharebtn" type="button">Share our trip link</button></p>
+   <p class="muted small" style="margin-top:10px">When he opens it, he taps "Simon" up top so his hearts and expenses are his.</p>
+  </div>
+ </div>
+</section>
+
+<!-- DAYS -->
+<section class="view" id="v-days" aria-labelledby="h-days">
+ <div class="vh"><div><h2 id="h-days">Day by day</h2><p class="muted">Loose on purpose. The fixed bits (flights, check-ins, work hours) are set. Everything else is a vibe, a note and a few ideas you can pin from the Ideas tab.</p></div></div>
+ <div class="strip" id="strip2" style="margin-bottom:16px"></div>
+ <div class="dcards" id="dcards"></div>
+</section>
+
+<!-- IDEAS -->
+<section class="view" id="v-ideas" aria-labelledby="h-ideas">
+ <div class="vh"><div><h2 id="h-ideas">Ideas pool</h2><p class="muted">Everything you might do. Each of you hearts what you're into, and when you both heart something it floats up. Pin it to a day only if you want to.</p></div></div>
+ <details class="add" id="addidea">
+  <summary><span class="plus">+</span>Add an idea</summary>
+  <div class="body">
+   <form class="addform" id="ideaform">
+    <label class="f full">What<input id="i-t" required maxlength="80" placeholder="Sunset at Pueblito Paisa"></label>
+    <label class="f">Where<select id="i-city"><option>Medellín</option><option>Jardín</option><option>Anywhere</option></select></label>
+    <label class="f">Kind<select id="i-kind"><option value="do">Do</option><option value="eat">Eat or drink</option><option value="night">Night out</option><option value="chill">Chill</option></select></label>
+    <label class="f">Rough cost for both ($)<input id="i-cost" inputmode="decimal" placeholder="0 if free"></label>
+    <label class="f">Link (optional)<input id="i-url" type="url" placeholder="https://"></label>
+    <label class="f full">Note<input id="i-note" maxlength="200" placeholder="Bring ID, go near sunset…"></label>
+    <div class="full"><button class="btn y" type="submit">Add idea</button></div>
+   </form>
+  </div>
+ </details>
+ <div class="filters" id="ifilt"></div>
+ <div class="icards" id="icards"></div>
+</section>
+
+<!-- MONEY -->
+<section class="view" id="v-money" aria-labelledby="h-money">
+ <div class="vh"><div><h2 id="h-money">Money</h2><p class="muted">The goal is around <span id="goaltxt">$2,200</span>, and it can stretch. Ideas with a price count once you both heart them. Bookings are counted already. Log what you spend as you go, in pesos or dollars.</p></div></div>
+ <div class="grid g3">
+  <div class="card">
+   <div class="muted small" style="font-weight:700">Projected trip total</div>
+   <div class="big" id="proj">$0</div>
+   <div class="muted small" id="projnote"></div>
+   <div class="bar" id="mbar" style="margin-top:14px"></div>
+   <div class="legend" id="mleg"></div>
+   <div class="status" id="mstatus"></div>
+   <div class="stats">
+    <div><b id="st-book">$0</b><span>booked and paid for</span></div>
+    <div><b id="st-spent">$0</b><span>logged on the trip</span></div>
+    <div><b id="st-left">$0</b><span>still planned</span></div>
+   </div>
+   <p class="muted small" style="margin-top:12px" id="ideacost"></p>
+  </div>
+  <div class="card">
+   <h3>Log an expense</h3>
+   <form id="expform" class="addform">
+    <label class="f full">What<input id="e-t" required maxlength="60" placeholder="Arepas and coffee"></label>
+    <label class="f">Amount<input id="e-amt" required inputmode="decimal" placeholder="45,000"></label>
+    <div class="f" style="font-size:14px;font-weight:700">Currency<div class="seg2" id="e-cur"><button type="button" data-cur="COP" aria-pressed="true">Pesos</button><button type="button" data-cur="USD" aria-pressed="false">Dollars</button></div></div>
+    <label class="f">Kind<select id="e-cat"></select></label>
+    <label class="f">Paid by<select id="e-who"><option value="dyana">Dyana</option><option value="simon">Simon</option></select></label>
+    <label class="f full">Date<input id="e-date" type="date" min="2026-12-01" max="2027-04-30"></label>
+    <div class="full"><button class="btn y" type="submit">Add expense</button> <span class="muted small" id="e-preview"></span></div>
+   </form>
+  </div>
+  <div class="card">
+   <h3>Spent so far <span class="seg2" id="efilt" style="margin-left:auto"><button data-ef="all" aria-pressed="true">All</button><button data-ef="dyana" aria-pressed="false">Dyana</button><button data-ef="simon" aria-pressed="false">Simon</button></span></h3>
+   <p class="muted small" id="etotals"></p>
+   <ul class="exp" id="explist"></ul>
+  </div>
+  <div class="card">
+   <h3>Already booked</h3>
+   <ul class="exp" id="booklist"></ul>
+  </div>
+  <div class="card span">
+   <h3>The plan for the rest <button class="link" id="breset" type="button" style="margin-left:auto">Reset to my estimates</button></h3>
+   <p class="muted small">Planned amounts for the two of you. As you log expenses, each group shows how much of its plan is used, and the projection uses whichever is higher. A pink border means you changed it.</p>
+   <div id="plan"></div>
+   <div class="grid g2" style="margin-top:16px">
+    <label class="f">Pesos per $1 (exchange rate)<input id="rate" inputmode="decimal"><span class="muted small" id="ratenote" style="font-weight:500"></span></label>
+    <label class="f">Trip goal ($)<input id="goal" inputmode="decimal"></label>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- PREP -->
+<section class="view" id="v-prep" aria-labelledby="h-prep">
+ <div class="vh"><div><h2 id="h-prep">Prep</h2><p class="muted">What's left before you go, what to pack, and every booking detail in one place.</p></div></div>
+ <div class="grid g2">
+  <div class="card">
+   <h3>To do</h3>
+   <div class="prog"><i id="progbar"></i></div>
+   <p class="muted small" id="progtxt"></p>
+   <ul class="checks" id="checks"></ul>
+   <form id="checkform" style="display:flex;gap:8px;margin-top:12px"><input id="c-new" maxlength="90" placeholder="Add a to-do" aria-label="New to-do"><button class="btn" type="submit">Add</button></form>
+  </div>
+  <div class="card">
+   <h3>Packing <span class="seg2" id="pfilt" style="margin-left:auto"><button data-pf="both" aria-pressed="true">Both</button><button data-pf="dyana" aria-pressed="false">Dyana</button><button data-pf="simon" aria-pressed="false">Simon</button></span></h3>
+   <ul class="checks" id="packlist"></ul>
+   <form id="packform" style="display:flex;gap:8px;margin-top:12px"><input id="p-new" maxlength="60" placeholder="Add to this list" aria-label="New packing item"><button class="btn" type="submit">Add</button></form>
+  </div>
+  <div class="card span">
+   <h3>Booking details</h3>
+   <div class="vault grid g2" id="vault"></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-h"><div class="card"><h3 id="ask-h" style="justify-content:center">Who's planning?</h3><p class="muted">So your hearts and expenses are labeled. You can switch anytime up top.</p><div class="row"><button class="btn" style="background:var(--dy);color:#fff" data-me="dyana">Dyana</button><button class="btn" style="background:var(--si);color:#fff" data-me="simon">Simon</button></div></div></div>
+<div class="ask" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h"><div class="card"><h3 id="gate-h" style="justify-content:center">Our trip planner</h3><p class="muted">This page needs the trip link Dyana shared. Paste it here.</p><form id="gateform" style="display:grid;gap:10px;margin-top:12px"><input id="gatein" placeholder="Trip link or code" aria-label="Trip link or code"><button class="btn y" type="submit">Open</button></form></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=(n,d)=>{const v=Math.abs(n),dec=d??(Math.round(v)===v?0:2);return(n<0?'-':'')+'$'+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})};
+const cop=n=>'COP '+Math.round(n).toLocaleString('en-US');
+const num=v=>{const n=parseFloat(String(v??'').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:0};
+const NAME={dyana:'Dyana',simon:'Simon'};
+const ICON={plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 14-3-6z"/></svg>',
+ bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg>',
+ work:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+ bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+ heart:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.4-9.3-8.6C1 9 3 5 6.6 5c2 0 3.4 1.1 4.4 2.6C12 6.1 13.4 5 15.4 5 19 5 21 9 19.3 12.4 17 16.6 12 21 12 21z"/></svg>'};
+const KIND={do:['Do','var(--blu)'],eat:['Eat or drink','var(--ora)'],night:['Night out','var(--pur)'],chill:['Chill','var(--grn)']};
+const stayLinks=s=>`<span class="slinks">${s.list?`<a href="${s.list}" target="_blank" rel="noopener">Listing</a>`:''}<a href="${s.trip}" target="_blank" rel="noopener">My booking on ${s.tl}</a><a href="${maps(s.n+' '+s.where)}" target="_blank" rel="noopener">Map</a></span>`;
+const maps=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+
+/* ---------- trip facts load from the private database ---------- */
+let STAY={},FLIGHTS={},BOOKED=[],BOOKED_TOTAL=0,TRIP0='2027-03-06',DAYS=[],TCLASS={},TCOLOR={},CHECKS=[],DONE0={},PACK=[],BUD=[],SUB='',VAULT=[],FARE='',READY=false;
+function applyContent(c){if(!c||!Array.isArray(c.DAYS))return false;({STAY,FLIGHTS,BOOKED,TRIP0,DAYS,TCLASS,TCOLOR,CHECKS,DONE0,PACK,BUD,SUB,VAULT,FARE}=c);BOOKED_TOTAL=BOOKED.reduce((a,x)=>a+x.p,0);READY=true;try{localStorage.setItem('colombia-site-content',JSON.stringify(c))}catch(e){}return true}
+try{applyContent(JSON.parse(localStorage.getItem('colombia-site-content')||'null'))}catch(e){}
+const GROUPS=[['Getting around','var(--yel)'],['Food','var(--ora)'],['Fun','var(--red)'],['Other','var(--tur)']];
+const DEF={rate:3476,goal:2200};
+
+/* ---------- state + storage ---------- */
+const COLS=['ideas','expenses','checks','packing','days','settings'];
+const S={};COLS.forEach(c=>S[c]={});
+const LS='colombia-site-v1';
+let live=false,me='';
+try{me=localStorage.getItem('colombia-who')||''}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)COLS.forEach(c=>{if(v[c])S[c]=v[c]})}catch(e){}
+const keepLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+const SB='https://oesnyfgpvefrsfhjkrot.supabase.co/rest/v1',PK='sb_publishable_y488UdmaatSCJsUEQrD-_w_hFi31FSd';
+let KEY='';try{const u=new URL(location.href);KEY=u.searchParams.get('trip')||localStorage.getItem('colombia-key')||'';if(KEY)localStorage.setItem('colombia-key',KEY)}catch(e){}
+const H=()=>({'apikey':PK,'x-trip-key':KEY,'Content-Type':'application/json'});
+async function api(path,opt={}){const r=await fetch(SB+path,{...opt,headers:{...H(),...(opt.headers||{})}});if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));const t=await r.text();return t?JSON.parse(t):null}
+const chain={},pending={};
+function queue(path,fn){pending[path]=(pending[path]||0)+1;chain[path]=(chain[path]||Promise.resolve()).then(fn).catch(e=>{toast('Could not save that just now. Check your connection.');setDot(false)}).finally(()=>{pending[path]--;if(!pending[path])delete pending[path]})}
+function put(col,id,data,merge){
+ const had=S[col][id];
+ const next=merge&&had?deep(JSON.parse(JSON.stringify(had)),data):data;
+ S[col][id]=next;keepLocal();renderAll();
+ if(KEY)queue(col+'/'+id,()=>merge?api('/rpc/trip_patch',{method:'POST',body:JSON.stringify({p_col:col,p_id:id,p_patch:data})}):api('/trip_docs?on_conflict=col,id',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({col,id,data:next})}))
+}
+function del(col,id){delete S[col][id];keepLocal();renderAll();if(KEY)queue(col+'/'+id,()=>api('/trip_docs?col=eq.'+encodeURIComponent(col)+'&id=eq.'+encodeURIComponent(id),{method:'DELETE'}))}
+function deep(a,b){for(const k in b){if(b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])){a[k]=deep(a[k]&&typeof a[k]==='object'?a[k]:{},b[k])}else a[k]=b[k]}return a}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const setting=k=>{const v=S.settings.main&&S.settings.main[k];return v===undefined||v===null||v===''?DEF[k]:+v};
+const rate=()=>setting('rate')||DEF.rate;
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- dates ---------- */
+function colToday(){try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}catch(e){return new Date().toISOString().slice(0,10)}}
+const dnum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const tripIdx=()=>dnum(colToday())-dnum(TRIP0);
+const dayISO=i=>new Date((dnum(TRIP0)+i)*864e5).toISOString().slice(0,10);
+function untilTxt(by){if(!by)return'';const n=dnum(by)-dnum(colToday());if(n<0)return'overdue';if(n===0)return'today';if(n===1)return'tomorrow';return'in '+n+' days'}
+
+/* ---------- derived ---------- */
+const ideas=()=>Object.entries(S.ideas).map(([id,v])=>({id,...v}));
+const loved=i=>i.love||{};
+const bothLove=i=>loved(i).dyana&&loved(i).simon;
+const exps=()=>Object.entries(S.expenses).map(([id,v])=>({id,...v})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0));
+const isDone=id=>{const v=S.checks[id];return v&&v.done!==undefined?!!v.done:!!DONE0[id]};
+function bval(b){const v=S.settings.main&&S.settings.main.bud&&S.settings.main.bud[b.id];return v===undefined||v===null||v===''?b.d:num(v)}
+function money(){
+ const spent={},plan={};GROUPS.forEach(([g])=>{spent[g]=0;plan[g]=0});
+ BUD.forEach(b=>plan[b.g]+=bval(b));
+ exps().forEach(e=>{const g=plan[e.cat]!==undefined?e.cat:'Other';spent[g]+=num(e.usd)});
+ const chosen=ideas().filter(x=>bothLove(x)&&!x.inPlan&&+x.cost>0),ic=chosen.reduce((a,x)=>a+ +x.cost,0);
+ let proj=BOOKED_TOTAL+ic,left=ic,sp=0;
+ GROUPS.forEach(([g])=>{proj+=Math.max(plan[g],spent[g]);left+=Math.max(0,plan[g]-spent[g]);sp+=spent[g]});
+ return{spent,plan,proj,left,sp,ic,chosen,goal:setting('goal')||DEF.goal}}
+
+/* ---------- render: shared bits ---------- */
+function stripHTML(target){const ti=tripIdx();return DAYS.map((d,i)=>`<button class="chipday ${TCLASS[d.t]}${i===ti?' today':''}" data-goday="${i}" aria-label="${d.d} Mar ${d.n}, ${esc(d.k)}"><small>${d.d.toUpperCase()}</small><b>${d.n}</b><small>${esc(d.k)}</small></button>`).join('')}
+
+function renderHome(){
+ $('#sub').textContent=SUB;
+ const ti=tripIdx(),c=$('#count');
+ if(ti<0){const n=-ti;c.innerHTML=`<b>${n}</b><span>${n===1?'day to go':'days to go'}</span>`}
+ else if(ti<=9){c.innerHTML=`<b>Day ${ti+1}</b><span>of 10 · ${esc(DAYS[ti].city)}</span>`}
+ else{c.innerHTML=`<b>Back home</b><span>What a trip</span>`}
+ $('#strip').innerHTML=stripHTML();
+ // now card
+ const nc=$('#nowcard');
+ if(ti>=0&&ti<=9){const d=DAYS[ti],pins=ideas().filter(x=>x.day===ti);
+  nc.innerHTML=`<h3>Today · ${d.d} Mar ${d.n}</h3><p class="disp" style="font-size:24px;margin-bottom:8px">${esc(dayTitle(ti))}</p>${anchorsHTML(d)}${pins.length?`<p class="muted small" style="margin:10px 0 6px;font-weight:700">Ideas for today</p><div class="pinned">${pins.map(pinHTML).join('')}</div>`:''}<p style="margin-top:12px"><a class="btn y" href="#days" data-goday="${ti}" style="display:inline-flex;align-items:center;text-decoration:none">Open today</a></p>`;
+ }else{
+  const open=CHECKS.filter(x=>!isDone(x.id)).concat(customChecks().filter(x=>!x.done)).slice(0,4);
+  nc.innerHTML=`<h3>Next up <a href="#prep" class="link" style="margin-left:auto">All to-dos</a></h3>${open.length?`<ul>${open.map(x=>`<li><input type="checkbox" data-check="${esc(x.id)}" aria-label="Done: ${esc(x.t)}" style="width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--grn)"><span style="flex:1">${esc(x.t)}</span><span class="due">${esc(x.by?untilTxt(x.by):(x.w||''))}</span></li>`).join('')}</ul>`:'<p class="empty">Everything is done. Pack and go.</p>'}`;
+ }
+ // money glance
+ const m=money(),pct=Math.min(100,m.proj/m.goal*100);
+ $('#moneyglance').innerHTML=`<h3>Money <a href="#money" class="link" style="margin-left:auto">Open</a></h3><div class="big" style="font-size:44px">${usd(m.proj,0)}</div><p class="muted small">projected, against a ${usd(m.goal,0)} goal</p><div class="bar" style="margin-top:12px"><i style="width:${BOOKED_TOTAL/Math.max(m.goal,m.proj)*100}%;background:var(--blu)"></i><i style="width:${m.sp/Math.max(m.goal,m.proj)*100}%;background:var(--pink)"></i><i style="width:${m.left/Math.max(m.goal,m.proj)*100}%;background:var(--yel)"></i></div><div class="legend"><span><i style="background:var(--blu)"></i>Booked ${usd(BOOKED_TOTAL)}</span><span><i style="background:var(--pink)"></i>Spent ${usd(m.sp)}</span><span><i style="background:var(--yel)"></i>Planned ${usd(m.left,0)}</span></div><p style="margin-top:10px;font-weight:700">${m.proj>m.goal?`About ${usd(m.proj-m.goal,0)} over the goal`:`${usd(m.goal-m.proj,0)} of room left`}</p>`;
+ // lanes
+ renderLanes();
+ // stays
+ $('#stays').innerHTML=['lss','cabin','pg'].map(k=>{const s=STAY[k];return`<div class="stay"><div class="when" style="background:${s.c}">${esc(s.dates)}<br><span style="font-weight:600">${s.nights} night${s.nights>1?'s':''}</span></div><div><b>${esc(s.n)}</b><span class="small muted">${esc(s.where)}</span>${stayLinks(s)}</div><div class="amt">${usd(s.p)}<small>${k==='pg'?'pay there':k==='cabin'?'Feb 18':'booked'}</small></div></div>`}).join('');
+ // both love
+ const bl=ideas().filter(bothLove);
+ $('#bothlist').innerHTML=bl.length?`<div class="pinned">${bl.map(pinHTML).join('')}</div>`:`<p class="empty">Nothing yet. Heart ideas in the Ideas tab. When you both heart one, it shows here.</p>`;
+}
+function dayTitle(i){const v=S.days['d'+i];return(v&&v.title)||DAYS[i].title}
+function anchorsHTML(d){
+ const items=d.a.slice();if(d.sleep)items.push(['pin','Sleep: '+STAY[d.sleep].n]);
+ return items.length?`<ul class="anchors">${items.map(([ic,t])=>`<li>${ICON[ic]}<span>${esc(t)}</span></li>`).join('')}</ul>`:'<p class="muted small">Nothing fixed. Wide open.</p>'}
+function pinHTML(x){return`<button class="pin${x.done?' done':''}" style="--k:${(KIND[x.kind]||KIND.do)[1]}" data-pintoggle="${esc(x.id)}" title="Tap to mark done">${esc(x.t)}</button>`}
+
+function renderLanes(){
+ const s=4,e=24,pos=h=>(h-s)/(e-s)*100;
+ const seg=(a,b,bg,fg,txt)=>`<span class="seg" style="left:${pos(a)}%;width:${pos(b)-pos(a)}%;background:${bg};color:${fg}">${txt}</span>`;
+ let now='';
+ if(tripIdx()===0){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value+(+p.find(x=>x.type==='minute').value)/60;if(h>=s&&h<=e)now=`<span class="nowline" style="left:${pos(h)}%"></span>`}catch(x){}}
+ $('#lanes').innerHTML=`
+  <div class="lane"><span class="who" style="color:var(--dy)">Dyana</span><div class="track">${seg(5.08,8.42,'var(--dy)','#fff','Flying')}${seg(8.42,18.75,'rgba(255,92,138,.25)','inherit','In Medellín')}${seg(18.75,24,'var(--yel)','#1d1633','Together')}${now}</div></div>
+  <div class="lane"><span class="who" style="color:var(--si)">Simon</span><div class="track">${seg(5.42,18.75,'var(--si)','#fff','Flying, via Bogotá')}${seg(18.75,24,'var(--yel)','#1d1633','Together')}${now}</div></div>
+  <div class="ticks"><span>4 AM</span><span>8 AM</span><span>noon</span><span>4 PM</span><span>8 PM</span><span>midnight</span></div>
+  <p class="muted small">Simon leaves Buenos Aires at 7:25 AM his time, which is 5:25 AM in Medellín.</p>`}
+
+/* ---------- days ---------- */
+function renderDays(){
+ $('#strip2').innerHTML=stripHTML();
+ const unplanned=ideas().filter(x=>x.day===undefined||x.day===null||x.day==='');
+ $('#dcards').innerHTML=DAYS.map((d,i)=>{
+  const v=S.days['d'+i]||{},pins=ideas().filter(x=>x.day===i);
+  const vibe=v.vibe!==undefined?v.vibe:d.vibe;
+  return`<article class="card dcard" id="day-${i}"><div class="dhead"><div class="dbadge" style="background:${TCOLOR[d.t]}"><small>${d.d.toUpperCase()}</small><b>${d.n}</b></div><div><h3>${esc(dayTitle(i))}</h3><span class="muted small">${esc(d.k)} · ${esc(d.city)}</span></div>${i===tripIdx()?'<span class="pill both" style="margin-left:auto">Today</span>':''}</div>
+  ${anchorsHTML(d)}
+  <div><div class="muted small" style="font-weight:700;margin-bottom:6px">Ideas for this day</div><div class="pinned">${pins.map(pinHTML).join('')}<select class="addpin" data-pinday="${i}" aria-label="Add an idea to ${d.d} Mar ${d.n}"><option value="">+ Add an idea</option>${unplanned.map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</select></div></div>
+  <label class="f">Plans and notes<textarea id="vibe-${i}" data-vibe="${i}" placeholder="Loose plan, reservations, who wants what…">${esc(vibe)}</textarea></label>
+  ${v.by?`<span class="by">Last edited by ${esc(NAME[v.by]||'')}</span>`:''}
+  </article>`}).join('');
+}
+
+/* ---------- ideas ---------- */
+let F={city:'All',kind:'all',show:'open'};
+function renderIdeas(){
+ const chips=[['city','All','All places'],['city','Medellín','Medellín'],['city','Jardín','Jardín'],['kind','all','Any kind'],...Object.entries(KIND).map(([k,v])=>['kind',k,v[0]]),['show','open','To do'],['show','done','Done']];
+ $('#ifilt').innerHTML=chips.map(([g,v,l])=>`<button class="fchip" data-f="${g}" data-v="${esc(v)}" aria-pressed="${F[g]===v}">${esc(l)}</button>`).join('');
+ let list=ideas().filter(x=>(F.city==='All'||x.city===F.city||x.city==='Anywhere')&&(F.kind==='all'||x.kind===F.kind)&&(F.show==='done'?x.done:!x.done));
+ const score=x=>(bothLove(x)?4:0)+(loved(x).dyana?1:0)+(loved(x).simon?1:0);
+ list.sort((a,b)=>score(b)-score(a)||(a.at||0)-(b.at||0));
+ const box=$('#icards');
+ if(!list.length){box.innerHTML=`<p class="empty" style="column-span:all">${Object.keys(S.ideas).length?'Nothing matches these filters.':'No ideas yet. Add the first one above.'}</p>`;return}
+ box.innerHTML=list.map(x=>{const l=loved(x),[kl]=KIND[x.kind]||KIND.do;
+  return`<article class="idea k-${esc(x.kind||'do')}${x.done?' done':''}">
+  <div class="meta"><span class="pill">${esc(x.city||'')}</span><span class="pill">${esc(kl)}</span>${x.cost!==undefined&&x.cost!==''?`<span class="pill">${+x.cost?'about '+usd(+x.cost,0):'Free'}</span>`:''}${bothLove(x)?'<span class="pill both">You both want this</span>':''}</div>
+  <h4>${esc(x.t)}</h4>${x.note?`<p class="small">${esc(x.note)}</p>`:''}${x.url&&/^https:\/\//.test(x.url)?`<a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">More info</a>`:''}
+  <div class="hearts"><button class="heart d${l.dyana?' on':''}" data-love="dyana" data-id="${esc(x.id)}" aria-pressed="${!!l.dyana}">${ICON.heart}Dyana</button><button class="heart s${l.simon?' on':''}" data-love="simon" data-id="${esc(x.id)}" aria-pressed="${!!l.simon}">${ICON.heart}Simon</button></div>
+  <div class="irow"><select data-iday="${esc(x.id)}" aria-label="Day for ${esc(x.t)}"><option value="">No day yet</option>${DAYS.map((d,i)=>`<option value="${i}"${x.day===i?' selected':''}>${d.d} Mar ${d.n} · ${esc(d.city)}</option>`).join('')}</select><button class="tick${x.done?' on':''}" data-idone="${esc(x.id)}" aria-pressed="${!!x.done}">${x.done?'Done':'We did it'}</button></div>
+  <div class="irow" style="justify-content:space-between"><span class="by">${x.by?'Added by '+esc(NAME[x.by]||(x.by==='claude'?'Claude':x.by)):''}</span><button class="link" data-idel="${esc(x.id)}">Remove</button></div>
+  </article>`}).join('');
+}
+
+/* ---------- money ---------- */
+let EF='all',CUR='COP';
+function renderMoney(){
+ const m=money(),max=Math.max(m.goal,m.proj);
+ $('#goaltxt').textContent=usd(m.goal,0);
+ $('#proj').textContent=usd(m.proj,0);
+ $('#projnote').textContent=`Bookings, plus the plan or what you've spent, whichever is higher. Goal ${usd(m.goal,0)}.`;
+ const parts=[['Booked',BOOKED_TOTAL,'var(--blu)'],...GROUPS.map(([g,c])=>[g,Math.max(m.plan[g],m.spent[g]),c]),['Ideas you both chose',m.ic,'var(--pink)']].filter(p=>p[1]>0);
+ $('#mbar').innerHTML=parts.map(p=>`<i style="width:${p[1]/max*100}%;background:${p[2]}" title="${esc(p[0])}"></i>`).join('');
+ $('#mleg').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${esc(p[0])} ${usd(p[1],0)}</span>`).join('');
+ const room=m.goal-m.proj,st=$('#mstatus');
+ st.className='status '+(room<0?'over':room<100?'tight':'ok');
+ st.textContent=room<0?`About ${usd(-room,0)} over the goal. It's flexible, so decide if that's fine.`:room<100?`Tight: ${usd(room,0)} of room left.`:`Comfortable: ${usd(room,0)} of room left.`;
+ $('#st-book').textContent=usd(BOOKED_TOTAL);$('#st-spent').textContent=usd(m.sp);$('#st-left').textContent=usd(m.left,0);
+ const maybe=ideas().filter(x=>!bothLove(x)&&!x.inPlan&&+x.cost>0&&!x.done);
+ $('#ideacost').textContent=(m.chosen.length?`Included because you both hearted them: ${m.chosen.map(x=>x.t+' ('+usd(+x.cost,0)+')').join(', ')}. `:'')+(maybe.length?`Not counted until you both heart them: ${maybe.map(x=>x.t+' ('+usd(+x.cost,0)+')').join(', ')}.`:'');
+ // expenses
+ const all=exps(),list=all.filter(e=>EF==='all'||e.who===EF);
+ const tot=w=>all.filter(e=>e.who===w).reduce((a,e)=>a+num(e.usd),0);
+ $('#etotals').textContent=all.length?`Dyana ${usd(tot('dyana'))} · Simon ${usd(tot('simon'))}`:'';
+ $('#explist').innerHTML=list.length?list.map(e=>`<li><span class="who-dot" style="background:${e.who==='simon'?'var(--si)':'var(--dy)'}" title="${esc(NAME[e.who]||'')}">${e.who==='simon'?'S':'D'}</span><div><b>${esc(e.t)}</b><div class="muted small">${esc(e.cat||'Other')} · ${esc(fmtDate(e.date))}</div></div><div class="amt">${usd(num(e.usd))}${e.cur==='COP'?`<small>${cop(e.amt)}</small>`:''}</div><button class="x" data-edel="${esc(e.id)}" aria-label="Remove ${esc(e.t)}">×</button></li>`).join(''):`<li style="display:block"><p class="empty">Nothing logged yet. Add the first coffee.</p></li>`;
+ $('#booklist').innerHTML=BOOKED.map(b=>`<li><span class="who-dot" style="background:var(--blu)">✓</span><div><b>${esc(b.t)}</b><div class="muted small">${esc(b.s)}</div></div><div class="amt">${usd(b.p)}<small>${esc(b.st)}</small></div><span></span></li>`).join('');
+ // plan rows (build once)
+ const plan=$('#plan');
+ if(!plan.dataset.built){plan.innerHTML=GROUPS.map(([g,c])=>`<div class="pgroup"><span><i style="background:${c}"></i>${g}</span><span class="small muted" id="pg-${g.replace(/\W/g,'')}"></span></div><div class="mini"><i id="pm-${g.replace(/\W/g,'')}" style="background:${c}"></i></div>`+BUD.filter(b=>b.g===g).map(b=>`<div class="prow"><label for="b-${b.id}">${esc(b.t)}${b.n?`<small>${esc(b.n)}</small>`:''}</label><input id="b-${b.id}" data-bud="${b.id}" inputmode="decimal"></div>`).join('')).join('');plan.dataset.built=1}
+ GROUPS.forEach(([g])=>{const k=g.replace(/\W/g,''),el=$('#pg-'+k),bar=$('#pm-'+k);if(el){el.textContent=`${usd(m.spent[g])} spent of ${usd(m.plan[g],0)}`;bar.style.width=Math.min(100,m.plan[g]?m.spent[g]/m.plan[g]*100:0)+'%'}});
+ BUD.forEach(b=>{const el=$('#b-'+b.id);if(document.activeElement!==el)el.value=bval(b);el.classList.toggle('chg',bval(b)!==b.d)});
+ ['rate','goal'].forEach(k=>{const el=$('#'+k);if(document.activeElement!==el)el.value=setting(k)});
+ if(!$('#e-cat').options.length)$('#e-cat').innerHTML=GROUPS.map(([g])=>`<option>${g}</option>`).join('');
+ cvNote();
+}
+const fmtDate=s=>{if(!s)return'';const d=new Date(s+'T12:00:00');return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+function cvNote(){const m=S.settings.main||{},d=m.rateAt?new Date(m.rateAt+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';const t=`${rate().toLocaleString('en-US')} pesos to $1${d?', updated '+d:''}${m.rateSrc?' ('+m.rateSrc+')':''}.`;$('#cv-note').textContent=t;const rn=$('#ratenote');if(rn)rn.textContent=t+' Claude checks it weekly before the trip and every morning during it.'}
+
+/* ---------- prep ---------- */
+const customChecks=()=>Object.entries(S.checks).filter(([,v])=>v.custom).map(([id,v])=>({id,...v})).sort((a,b)=>(a.at||0)-(b.at||0));
+let PF='both';
+function renderPrep(){
+ const fixed=CHECKS.map(c=>({...c,done:isDone(c.id)})),custom=customChecks(),all=fixed.concat(custom);
+ const n=all.filter(x=>x.done).length;
+ $('#progbar').style.width=(all.length?n/all.length*100:0)+'%';$('#progtxt').textContent=`${n} of ${all.length} done`;
+ const row=(x,del)=>`<li class="${x.done?'done':''}"><input type="checkbox" id="ck-${esc(x.id)}" data-check="${esc(x.id)}"${x.done?' checked':''}><label for="ck-${esc(x.id)}"><span>${esc(x.t)}</span>${x.w||x.by?`<br><span class="due">${esc(x.w||'')}${x.by&&!x.done?' · '+untilTxt(x.by):''}</span>`:''}${S.checks[x.id]&&S.checks[x.id].by&&x.done?` <span class="by">· ${esc(NAME[S.checks[x.id].by]||'')}</span>`:''}</label>${del?`<button class="x" data-cdel="${esc(x.id)}" aria-label="Remove ${esc(x.t)}">×</button>`:''}</li>`;
+ const open=all.filter(x=>!x.done),done=all.filter(x=>x.done);
+ $('#checks').innerHTML=open.map(x=>row(x,x.custom)).join('')+done.map(x=>row(x,x.custom)).join('');
+ // packing
+ const items=PACK.map(p=>({...p,custom:false})).concat(Object.entries(S.packing).filter(([,v])=>v.custom).map(([id,v])=>({id,...v,custom:true})));
+ const pdone=id=>!!(S.packing[id]&&S.packing[id].done);
+ const shown=items.filter(p=>PF==='both'?p.w==='both':p.w===PF);
+ $('#packlist').innerHTML=shown.length?shown.map(p=>`<li class="${pdone(p.id)?'done':''}"><input type="checkbox" id="pk-${esc(p.id)}" data-pack="${esc(p.id)}"${pdone(p.id)?' checked':''}><label for="pk-${esc(p.id)}"><span>${esc(p.t)}</span></label>${p.custom?`<button class="x" data-pdel="${esc(p.id)}" aria-label="Remove ${esc(p.t)}">×</button>`:''}</li>`).join(''):'<li><p class="muted">Nothing here yet.</p></li>';
+ $('#p-new').placeholder=PF==='both'?'Add for both of you':'Add for '+NAME[PF];
+}
+function renderVault(){
+ const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
+ $('#vault').innerHTML=VAULT.map(f=>`<div class="vitem"><h3>${esc(f.h)}</h3><dl>${f.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Expedia</dt><dd>${esc(f.num)} ${cp(f.num)} <a class="small" href="https://www.expedia.com/trips" target="_blank" rel="noopener">Open trips</a></dd><dt>Paid</dt><dd>${usd(+f.paid||0)}</dd></dl></div>`).join('')+
+ `<div class="vitem" style="grid-column:1/-1"><h3>Fare rules (Avianca Light, both tickets)</h3><p class="small" style="margin-top:6px">${esc(FARE)}</p></div>`+
+ Object.keys(STAY).map(k=>{const s=STAY[k];return`<div class="vitem"><h3>${esc(s.n)}</h3><dl><dt>Dates</dt><dd>${esc(s.dates)}, ${s.nights} night${s.nights>1?'s':''}</dd><dt>Address</dt><dd><a href="${maps(s.n+' '+s.where)}" target="_blank" rel="noopener">${esc(s.where)}</a></dd><dt>Total</dt><dd>${usd(s.p)}</dd><dt>Details</dt><dd>${esc(s.pay)}</dd></dl>${stayLinks(s)}</div>`}).join('');
+}
+function renderAll(){
+ if(!READY)return;
+ renderVault();
+ const a=document.activeElement,keep=a&&a.id&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')?{id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
+ renderHome();renderDays();renderIdeas();renderMoney();renderPrep();
+ if(keep){const el=document.getElementById(keep.id);if(el&&el!==document.activeElement){el.value=keep.v;el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(x){}}}
+}
+
+/* ---------- houses in hero ---------- */
+(function(){const cols=['#ce1126','#fcd116','#0b3d91','#ff5c8a','#16c2b8','#ff8a1f','#7a4fd6','#fff'];let h='',seed=7;const r=()=>(seed=(seed*9301+49297)%233280)/233280;
+ for(let row=0;row<3;row++){for(let x=-10;x<1210;x+=34+r()*16){const y=196+row*34+r()*12-(row===0?Math.sin(x/170)*18:0),w=28+r()*14,ht=24+r()*14,c=cols[Math.floor(r()*cols.length)];
+  h+=`<rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="${c}"/><path d="M${x-3} ${y}L${x+w/2} ${y-11}L${x+w+3} ${y}Z" fill="#a8341f"/><rect x="${x+6}" y="${y+7}" width="7" height="7" fill="rgba(29,22,51,.35)"/>`}}
+ $('#houses').innerHTML=h})();
+
+/* ---------- routing ---------- */
+const VIEWS=['home','days','ideas','money','prep'];
+function route(){const h=(location.hash||'#home').slice(1),v=VIEWS.includes(h)?h:'home';
+ VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ $$('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+function goDay(i){location.hash='#days';route();requestAnimationFrame(()=>{const el=$('#day-'+i);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})})}
+
+/* ---------- who ---------- */
+function setMe(w){me=w;try{localStorage.setItem('colombia-who',w)}catch(e){}$$('.me button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.me===w));$('#ask').classList.remove('on');$('#e-who').value=w}
+function needMe(){if(!me){$('#ask').classList.add('on');$('#ask button').focus();return true}return false}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button,a,[data-goday]');if(!t)return;
+ if(t.dataset.me){setMe(t.dataset.me);return}
+ if(t.dataset.goday!==undefined){e.preventDefault();goDay(+t.dataset.goday);return}
+ if(t.dataset.love){if(needMe())return;const w=t.dataset.love;if(w!==me){toast(`Only ${NAME[w]} can heart for ${NAME[w]}. You're ${NAME[me]}.`);return}const x=S.ideas[t.dataset.id];if(!x)return;put('ideas',t.dataset.id,{love:{[w]:!loved(x)[w]}},true);return}
+ if(t.dataset.idone){const x=S.ideas[t.dataset.idone];if(x)put('ideas',t.dataset.idone,{done:!x.done},true);return}
+ if(t.dataset.pintoggle){const x=S.ideas[t.dataset.pintoggle];if(x){put('ideas',t.dataset.pintoggle,{done:!x.done},true);toast(x.done?'Marked not done':'Nice, marked done')}return}
+ if(t.dataset.idel){if(t.dataset.sure){del('ideas',t.dataset.idel);toast('Idea removed')}else{t.dataset.sure=1;t.textContent='Tap again to remove';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Remove'}},3000)}return}
+ if(t.dataset.f){F[t.dataset.f]=t.dataset.v;renderIdeas();return}
+ if(t.dataset.edel){if(t.dataset.sure){del('expenses',t.dataset.edel)}else{t.dataset.sure=1;t.textContent='?';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×'}},3000)}return}
+ if(t.dataset.ef){EF=t.dataset.ef;$$('#efilt button').forEach(b=>b.setAttribute('aria-pressed',b===t));renderMoney();return}
+ if(t.dataset.pf){PF=t.dataset.pf;$$('#pfilt button').forEach(b=>b.setAttribute('aria-pressed',b===t));renderPrep();return}
+ if(t.dataset.cur){CUR=t.dataset.cur;$$('#e-cur button').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#e-amt').placeholder=CUR==='COP'?'45,000':'12.50';preview();return}
+ if(t.dataset.cdel){del('checks',t.dataset.cdel);return}
+ if(t.dataset.pdel){del('packing',t.dataset.pdel);return}
+ if(t.dataset.copy){navigator.clipboard&&navigator.clipboard.writeText(t.dataset.copy).then(()=>toast('Copied'),()=>toast('Could not copy'));return}
+ if(t.id==='breset'){const b=(S.settings.main&&S.settings.main.bud)||{};if(Object.keys(b).length){if(S.settings.main)put('settings','main',{...S.settings.main,bud:{}});toast('Plan reset')}return}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.check){const fixed=CHECKS.find(c=>c.id===t.dataset.check);put('checks',t.dataset.check,fixed?{done:t.checked,by:me||'',at:Date.now()}:{done:t.checked},!fixed);return}
+ if(t.dataset.pack){put('packing',t.dataset.pack,{done:t.checked},!!S.packing[t.dataset.pack]);return}
+ if(t.dataset.iday){const v=t.value===''?null:+t.value;put('ideas',t.dataset.iday,{day:v},true);return}
+ if(t.dataset.pinday!==undefined&&t.value){put('ideas',t.value,{day:+t.dataset.pinday},true);toast('Added to '+DAYS[+t.dataset.pinday].d+' Mar '+DAYS[+t.dataset.pinday].n);return}
+ if(t.id==='rate'||t.id==='goal'){const v=num(t.value);if(v>0)saveSetting(t.id==='rate'?{rate:v,rateAt:colToday(),rateSrc:'set by '+(NAME[me]||'hand')}:{[t.id]:v});return}
+});
+let budT,vibeT={};
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.bud){clearTimeout(budT);budT=setTimeout(()=>{const cur=(S.settings.main&&S.settings.main.bud)||{};saveSetting({bud:{...cur,[t.dataset.bud]:t.value===''?'':num(t.value)}})},600);return}
+ if(t.dataset.vibe!==undefined){const i=t.dataset.vibe;S.days['d'+i]={...(S.days['d'+i]||{}),vibe:t.value};keepLocal();clearTimeout(vibeT[i]);vibeT[i]=setTimeout(()=>put('days','d'+i,{...(S.days['d'+i]||{}),vibe:t.value,by:me||''}),800);return}
+ if(t.id==='cv-cop'){const v=num(t.value);$('#cv-usd').value=v?(v/rate()).toFixed(2):'';return}
+ if(t.id==='cv-usd'){const v=num(t.value);$('#cv-cop').value=v?Math.round(v*rate()).toLocaleString('en-US'):'';return}
+ if(t.id==='e-amt')preview();
+});
+function saveSetting(patch){const cur=S.settings.main||{};put('settings','main',{...cur,...patch})}
+function preview(){const v=num($('#e-amt').value);$('#e-preview').textContent=v?(CUR==='COP'?'≈ '+usd(v/rate()):'≈ '+cop(v*rate())):''}
+$('#ideaform').addEventListener('submit',e=>{e.preventDefault();if(needMe())return;const t=$('#i-t').value.trim();if(!t)return;const url=$('#i-url').value.trim();
+ put('ideas',newId(),{t,city:$('#i-city').value,kind:$('#i-kind').value,cost:$('#i-cost').value===''?'':num($('#i-cost').value),note:$('#i-note').value.trim(),url:/^https:\/\//.test(url)?url:'',love:{[me]:true},by:me,at:Date.now(),day:null,done:false});
+ e.target.reset();$('#addidea').open=false;F={city:'All',kind:'all',show:'open'};renderIdeas();toast('Idea added, with your heart')});
+$('#expform').addEventListener('submit',e=>{e.preventDefault();if(needMe())return;const amt=num($('#e-amt').value),t=$('#e-t').value.trim();if(!t||amt<=0){toast('Add what it was and an amount');return}
+ put('expenses',newId(),{t,amt,cur:CUR,usd:Math.round((CUR==='COP'?amt/rate():amt)*100)/100,cat:$('#e-cat').value,who:$('#e-who').value,date:$('#e-date').value||colToday(),at:Date.now()});
+ $('#e-t').value='';$('#e-amt').value='';preview();toast('Expense logged')});
+$('#checkform').addEventListener('submit',e=>{e.preventDefault();const v=$('#c-new').value.trim();if(!v)return;put('checks',newId(),{t:v,custom:true,done:false,at:Date.now(),by:me||''});$('#c-new').value=''});
+$('#packform').addEventListener('submit',e=>{e.preventDefault();const v=$('#p-new').value.trim();if(!v)return;put('packing',newId(),{t:v,w:PF,custom:true,done:false});$('#p-new').value=''});
+
+/* ---------- start ---------- */
+$('#e-date').value=colToday();
+route();renderAll();if(me)setMe(me);else setTimeout(()=>{if(!me&&KEY)$('#ask').classList.add('on')},600);
+const dot=$('#sdot');
+function setDot(ok){dot.classList.toggle('live',ok);dot.title=ok?'Live. Changes sync for both of you.':'Not syncing right now. Changes stay on this device.'}
+let loading=false;
+async function pull(){if(!KEY||loading)return;loading=true;try{const rows=await api('/trip_docs?select=col,id,data');const N={};COLS.forEach(c=>N[c]={});rows.forEach(x=>{if(N[x.col])N[x.col][x.id]=x.data;else if(x.col==='trip'&&x.id==='content'&&JSON.stringify(x.data)!==localStorage.getItem('colombia-site-content')){applyContent(x.data);$('#plan').dataset.built=''}});
+ COLS.forEach(c=>{for(const id in S[c]){if(pending[c+'/'+id])N[c][id]=S[c][id]}});
+ const changed=true;COLS.forEach(c=>S[c]=N[c]);keepLocal();if(changed)renderAll();live=true;setDot(true)}catch(e){setDot(false)}finally{loading=false}}
+if(KEY){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});addEventListener('focus',pull)}
+else{$('#gate').classList.add('on')}
+$('#gateform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gatein').value.trim();const m=v.match(/trip=([A-Za-z0-9]+)/);KEY=m?m[1]:v;if(!KEY)return;try{localStorage.setItem('colombia-key',KEY)}catch(x){}$('#gate').classList.remove('on');pull();if(!me)$('#ask').classList.add('on')});
+$('#sharebtn').addEventListener('click',()=>{const link=location.origin+location.pathname+'?trip='+KEY;(navigator.share?navigator.share({title:'Our Colombia trip',url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>toast('Link copied')))});
+setInterval(()=>{if(tripIdx()===0)renderLanes()},60000);
+})();
+</script>
+</body>
+</html>
