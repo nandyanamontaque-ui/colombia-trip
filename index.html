@@ -178,6 +178,10 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
 .pinned{display:flex;flex-wrap:wrap;gap:6px}
 .pin{border:0;border-radius:999px;padding:6px 12px;min-height:36px;font-size:14px;font-weight:700;color:#fff;background:var(--k,#888)}
 .pin.done{text-decoration:line-through;opacity:.7}
+.pinwrap{display:inline-flex;align-items:center;gap:0}
+.pinwrap .pin{border-radius:999px 0 0 999px;padding-right:8px}
+.unpin{border:0;border-radius:0 999px 999px 0;min-height:36px;width:34px;font-size:18px;line-height:1;font-weight:700;color:#fff;background:rgba(29,22,51,.55);margin-left:2px}
+.unpin:hover{background:var(--red)}
 .addpin{width:auto;min-height:36px;padding:4px 10px;font-size:14px;border-style:dashed}
 
 /* money */
@@ -541,6 +545,7 @@ function dayTitle(i){const v=S.days['d'+i];return(v&&v.title)||DAYS[i].title}
 function anchorsHTML(d){
  const items=d.a.slice();if(d.sleep)items.push(['pin','Sleep: '+STAY[d.sleep].n]);
  return items.length?`<ul class="anchors">${items.map(([ic,t])=>`<li>${ICON[ic]}<span>${esc(t)}</span></li>`).join('')}</ul>`:'<p class="muted small">Nothing fixed. Wide open.</p>'}
+function pinRmHTML(x,i){return`<span class="pinwrap">${pinHTML(x)}<button class="unpin" data-unpin="${esc(x.id)}" aria-label="Remove ${esc(x.t)} from this day" title="Remove from this day">×</button></span>`}
 function pinHTML(x){return`<button class="pin${x.done?' done':''}" style="--k:${(KIND[x.kind]||KIND.do)[1]}" data-pintoggle="${esc(x.id)}" title="Tap to mark done">${esc(x.t)}</button>`}
 
 function renderLanes(){
@@ -563,7 +568,7 @@ function renderDays(){
   const vibe=v.vibe!==undefined?v.vibe:d.vibe;
   return`<article class="card dcard" id="day-${i}"><div class="dhead"><div class="dbadge" style="background:${TCOLOR[d.t]}"><small>${d.d.toUpperCase()}</small><b>${d.n}</b></div><div><h3>${esc(dayTitle(i))}</h3><span class="muted small">${esc(d.k)} · ${esc(d.city)}</span></div>${i===tripIdx()?'<span class="pill both" style="margin-left:auto">Today</span>':''}</div>
   ${anchorsHTML(d)}
-  <div><div class="muted small" style="font-weight:700;margin-bottom:6px">Ideas for this day</div><div class="pinned">${pins.map(pinHTML).join('')}<select class="addpin" data-pinday="${i}" aria-label="Add an idea to ${d.d} Mar ${d.n}"><option value="">+ Add an idea</option>${unplanned.map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</select></div></div>
+  <div><div class="muted small" style="font-weight:700;margin-bottom:6px">Ideas for this day</div><div class="pinned">${pins.map(x=>pinRmHTML(x,i)).join('')}<select class="addpin" data-pinday="${i}" aria-label="Add an idea to ${d.d} Mar ${d.n}"><option value="">+ Add an idea</option>${unplanned.map(x=>`<option value="${esc(x.id)}">${esc(x.t)}</option>`).join('')}</select></div></div>
   <label class="f">Plans and notes<textarea id="vibe-${i}" data-vibe="${i}" placeholder="Loose plan, reservations, who wants what…">${esc(vibe)}</textarea></label>
   ${v.by?`<span class="by">Last edited by ${esc(NAME[v.by]||'')}</span>`:''}
   </article>`}).join('');
@@ -679,6 +684,7 @@ document.addEventListener('click',e=>{
  if(t.dataset.goday!==undefined){e.preventDefault();goDay(+t.dataset.goday);return}
  if(t.dataset.love){if(needMe())return;const w=t.dataset.love;if(w!==me){toast(`Only ${NAME[w]} can heart for ${NAME[w]}. You're ${NAME[me]}.`);return}const x=S.ideas[t.dataset.id];if(!x)return;put('ideas',t.dataset.id,{love:{[w]:!loved(x)[w]}},true);return}
  if(t.dataset.idone){const x=S.ideas[t.dataset.idone];if(x)put('ideas',t.dataset.idone,{done:!x.done},true);return}
+ if(t.dataset.unpin){const x=S.ideas[t.dataset.unpin];if(x){put('ideas',t.dataset.unpin,{day:null},true);toast('Removed from the day. It is still in your ideas.')}return}
  if(t.dataset.pintoggle){const x=S.ideas[t.dataset.pintoggle];if(x){put('ideas',t.dataset.pintoggle,{done:!x.done},true);toast(x.done?'Marked not done':'Nice, marked done')}return}
  if(t.dataset.idel){if(t.dataset.sure){del('ideas',t.dataset.idel);toast('Idea removed')}else{t.dataset.sure=1;t.textContent='Tap again to remove';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='Remove'}},3000)}return}
  if(t.dataset.f){F[t.dataset.f]=t.dataset.v;renderIdeas();return}
