@@ -651,16 +651,17 @@ function renderPrep(){
  $('#packlist').innerHTML=shown.length?shown.map(p=>`<li class="${pdone(p.id)?'done':''}"><input type="checkbox" id="pk-${esc(p.id)}" data-pack="${esc(p.id)}"${pdone(p.id)?' checked':''}><label for="pk-${esc(p.id)}"><span>${esc(p.t)}</span></label>${p.custom?`<button class="x" data-pdel="${esc(p.id)}" aria-label="Remove ${esc(p.t)}">×</button>`:''}</li>`).join(''):'<li><p class="muted">Nothing here yet.</p></li>';
  $('#p-new').placeholder=PF==='both'?'Add for both of you':'Add for '+NAME[PF];
 }
+const SK=()=>['lss','cabin','pg'].filter(k=>STAY[k]).concat(Object.keys(STAY).filter(k=>!['lss','cabin','pg'].includes(k)));
 function renderKey(){
  const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
  $('#keyinfo').innerHTML=`<h3>Key info <a href="#prep" class="link" style="margin-left:auto">All booking details</a></h3>
  <div class="kgrid">${VAULT.map(f=>`<div class="kbox"><b>${esc(f.h)}</b>${f.rows.map(([k,v])=>`<div class="krow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="krow"><span>Expedia</span><span>${esc(f.num)} ${cp(f.num)}</span></div></div>`).join('')}</div>
- <div class="kgrid" style="margin-top:12px">${Object.keys(STAY).map(k=>{const s=STAY[k];return`<div class="kbox"><b>${esc(s.n)}</b><div class="krow"><span>Dates</span><span>${esc(s.dates)}</span></div><div class="krow"><span>Address</span><span>${esc(s.where)}</span></div>${stayLinks(s)}</div>`}).join('')}</div>`}
+ <div class="kgrid" style="margin-top:12px">${SK().map(k=>{const s=STAY[k];return`<div class="kbox"><b>${esc(s.n)}</b><div class="krow"><span>Dates</span><span>${esc(s.dates)}</span></div><div class="krow"><span>Address</span><span>${esc(s.where)}</span></div>${stayLinks(s)}</div>`}).join('')}</div>`}
 function renderVault(){
  const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
  $('#vault').innerHTML=VAULT.map(f=>`<div class="vitem"><h3>${esc(f.h)}</h3><dl>${f.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Expedia</dt><dd>${esc(f.num)} ${cp(f.num)} <a class="small" href="https://www.expedia.com/trips" target="_blank" rel="noopener">Open trips</a></dd><dt>Paid</dt><dd>${usd(+f.paid||0)}</dd></dl></div>`).join('')+
  `<div class="vitem" style="grid-column:1/-1"><h3>Fare rules (Avianca Light, both tickets)</h3><p class="small" style="margin-top:6px">${esc(FARE)}</p></div>`+
- Object.keys(STAY).map(k=>{const s=STAY[k];return`<div class="vitem"><h3>${esc(s.n)}</h3><dl><dt>Dates</dt><dd>${esc(s.dates)}, ${s.nights} night${s.nights>1?'s':''}</dd><dt>Address</dt><dd><a href="${maps(s.n+' '+s.where)}" target="_blank" rel="noopener">${esc(s.where)}</a></dd><dt>Total</dt><dd>${usd(s.p)}</dd><dt>Details</dt><dd>${esc(s.pay)}</dd></dl>${stayLinks(s)}</div>`}).join('');
+ SK().map(k=>{const s=STAY[k];return`<div class="vitem"><h3>${esc(s.n)}</h3><dl><dt>Dates</dt><dd>${esc(s.dates)}, ${s.nights} night${s.nights>1?'s':''}</dd><dt>Address</dt><dd><a href="${maps(s.n+' '+s.where)}" target="_blank" rel="noopener">${esc(s.where)}</a></dd><dt>Total</dt><dd>${usd(s.p)}</dd><dt>Details</dt><dd>${esc(s.pay)}</dd></dl>${stayLinks(s)}</div>`}).join('');
 }
 function renderAll(){
  if(!READY)return;
