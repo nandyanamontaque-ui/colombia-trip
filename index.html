@@ -115,6 +115,11 @@ main{max-width:1200px;margin:0 auto;padding:22px max(4vw,14px) 60px}
 .stay{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px;border-radius:16px;border:2px solid var(--line)}
 .stay .when{border-radius:12px;padding:6px 10px;text-align:center;font-weight:800;font-size:13px;color:#1d1633;min-width:76px}
 .stay b{display:block}
+.kgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kbox{border:2px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:4px}
+.kbox>b{font-family:'Baloo 2';font-size:18px}
+.krow{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:14px}
+.krow span:first-child{color:var(--soft)}
 .slinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .slinks a{font-size:13px;font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:4px 10px;min-height:32px;display:inline-flex;align-items:center}
 .slinks a:hover{border-color:var(--blu)}
@@ -290,6 +295,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
   <div class="strip" id="strip"></div>
  </div>
 
+ <div class="card" id="keyinfo" style="margin-bottom:18px"></div>
  <div class="grid g3">
   <div class="card todo" id="nowcard"></div>
   <div class="card" id="moneyglance"></div>
@@ -645,6 +651,11 @@ function renderPrep(){
  $('#packlist').innerHTML=shown.length?shown.map(p=>`<li class="${pdone(p.id)?'done':''}"><input type="checkbox" id="pk-${esc(p.id)}" data-pack="${esc(p.id)}"${pdone(p.id)?' checked':''}><label for="pk-${esc(p.id)}"><span>${esc(p.t)}</span></label>${p.custom?`<button class="x" data-pdel="${esc(p.id)}" aria-label="Remove ${esc(p.t)}">×</button>`:''}</li>`).join(''):'<li><p class="muted">Nothing here yet.</p></li>';
  $('#p-new').placeholder=PF==='both'?'Add for both of you':'Add for '+NAME[PF];
 }
+function renderKey(){
+ const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
+ $('#keyinfo').innerHTML=`<h3>Key info <a href="#prep" class="link" style="margin-left:auto">All booking details</a></h3>
+ <div class="kgrid">${VAULT.map(f=>`<div class="kbox"><b>${esc(f.h)}</b>${f.rows.map(([k,v])=>`<div class="krow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="krow"><span>Expedia</span><span>${esc(f.num)} ${cp(f.num)}</span></div></div>`).join('')}</div>
+ <div class="kgrid" style="margin-top:12px">${Object.keys(STAY).map(k=>{const s=STAY[k];return`<div class="kbox"><b>${esc(s.n)}</b><div class="krow"><span>Dates</span><span>${esc(s.dates)}</span></div><div class="krow"><span>Address</span><span>${esc(s.where)}</span></div>${stayLinks(s)}</div>`}).join('')}</div>`}
 function renderVault(){
  const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
  $('#vault').innerHTML=VAULT.map(f=>`<div class="vitem"><h3>${esc(f.h)}</h3><dl>${f.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}<dt>Expedia</dt><dd>${esc(f.num)} ${cp(f.num)} <a class="small" href="https://www.expedia.com/trips" target="_blank" rel="noopener">Open trips</a></dd><dt>Paid</dt><dd>${usd(+f.paid||0)}</dd></dl></div>`).join('')+
@@ -653,7 +664,7 @@ function renderVault(){
 }
 function renderAll(){
  if(!READY)return;
- renderVault();
+ renderVault();renderKey();
  const a=document.activeElement,keep=a&&a.id&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT')?{id:a.id,v:a.value,s:a.selectionStart,e:a.selectionEnd}:null;
  renderHome();renderDays();renderIdeas();renderMoney();renderPrep();
  if(keep){const el=document.getElementById(keep.id);if(el&&el!==document.activeElement){el.value=keep.v;el.focus({preventScroll:true});try{el.setSelectionRange(keep.s,keep.e)}catch(x){}}}
