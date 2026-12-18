@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#fcd116">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 2%22%3E%3Crect width=%223%22 height=%221%22 fill=%22%23fcd116%22/%3E%3Crect y=%221%22 width=%223%22 height=%22.5%22 fill=%22%230b3d91%22/%3E%3Crect y=%221.5%22 width=%223%22 height=%22.5%22 fill=%22%23ce1126%22/%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Colombia">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
@@ -244,6 +245,12 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 @media (max-width:760px){.toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
+#offbar{display:none;background:#1d1633;color:#fff;text-align:center;font-size:13px;padding:6px 10px}
+body.offline #offbar{display:block}
+.drv{display:grid;gap:12px;max-height:60vh;overflow:auto;margin:10px 0}
+.drv .d{border:2px solid var(--line);border-radius:14px;padding:12px}
+.drv .d b{display:block;font-size:15px}.drv .d .big2{font-size:21px;font-weight:800;line-height:1.25;margin:6px 0}
+.wx{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}.wx div{background:var(--line);border-radius:10px;padding:6px 4px;text-align:center;font-size:12px}.wx b{display:block;font-size:15px}
 .ask{position:fixed;inset:0;background:rgba(20,16,41,.55);display:none;place-items:center;z-index:70;padding:20px}
 .ask.on{display:grid}
 .ask .card{max-width:380px;text-align:center}
@@ -253,6 +260,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
 </style>
 </head>
 <body>
+<div id="offbar">Offline. Showing the last saved version. Changes will sync when you have signal.</div>
 <header class="top"><div class="in">
  <a class="brand" href="#home"><span class="flag" aria-hidden="true"></span><span>Medellín → Jardín</span></a>
  <ul class="tabs" id="tabs">
@@ -309,6 +317,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
    <p class="muted small">Mon Mar 15. Dyana flies first, nonstop to Miami. Simon's flight is later and goes via Bogotá.</p>
    <div class="lanes" id="lanes2"></div>
   </div>
+  <div class="card" id="wxcard"></div>
   <div class="card">
    <h3>Where we sleep</h3>
    <div class="stays" id="stays"></div>
@@ -319,6 +328,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
   </div>
   <div class="card">
    <h3>Handy in Colombia</h3>
+   <button class="btn" id="drvbtn" style="width:100%;margin-bottom:10px">Show the driver where to go</button>
    <ul class="anchors" style="gap:10px">
     <li><b style="min-width:92px">Emergency</b><span>Call 123 from any phone.</span></li>
     <li><b style="min-width:92px">Airport taxi</b><span>About COP 110,000 to 132,000 ($32 to $38). The airport (MDE) is in Rionegro, about 45 minutes out.</span></li>
@@ -439,6 +449,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
 </main>
 
 <div class="ask" id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-h"><div class="card"><h3 id="ask-h" style="justify-content:center">Who's planning?</h3><p class="muted">So your hearts and expenses are labeled. You can switch anytime up top.</p><div class="row"><button class="btn" style="background:var(--dy);color:#fff" data-me="dyana">Dyana</button><button class="btn" style="background:var(--si);color:#fff" data-me="simon">Simon</button></div></div></div>
+<div class="ask" id="drv" role="dialog" aria-modal="true" aria-labelledby="drv-h"><div class="card"><h3 id="drv-h">Show the driver</h3><p class="muted small">Hold up your phone. Tap Maps to open the spot.</p><div class="drv" id="drvlist"></div><button class="btn" id="drvx" style="width:100%">Close</button></div></div>
 <div class="ask" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h"><div class="card"><h3 id="gate-h" style="justify-content:center">Our trip planner</h3><p class="muted">This page needs the trip link Dyana shared. Paste it here.</p><form id="gateform" style="display:grid;gap:10px;margin-top:12px"><input id="gatein" placeholder="Trip link or code" aria-label="Trip link or code"><button class="btn y" type="submit">Open</button></form></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -539,7 +550,7 @@ function renderHome(){
  const m=money(),pct=Math.min(100,m.proj/m.goal*100);
  $('#moneyglance').innerHTML=`<h3>Money <a href="#money" class="link" style="margin-left:auto">Open</a></h3><div class="big" style="font-size:44px">${usd(m.proj,0)}</div><p class="muted small">projected, against a ${usd(m.goal,0)} goal</p><div class="bar" style="margin-top:12px"><i style="width:${BOOKED_TOTAL/Math.max(m.goal,m.proj)*100}%;background:var(--blu)"></i><i style="width:${m.sp/Math.max(m.goal,m.proj)*100}%;background:var(--pink)"></i><i style="width:${m.left/Math.max(m.goal,m.proj)*100}%;background:var(--yel)"></i></div><div class="legend"><span><i style="background:var(--blu)"></i>Booked ${usd(BOOKED_TOTAL)}</span><span><i style="background:var(--pink)"></i>Spent ${usd(m.sp)}</span><span><i style="background:var(--yel)"></i>Planned ${usd(m.left,0)}</span></div><p style="margin-top:10px;font-weight:700">${m.proj>m.goal?`About ${usd(m.proj-m.goal,0)} over the goal`:`${usd(m.goal-m.proj,0)} of room left`}</p>`;
  // lanes
- renderLanes();
+ renderLanes();if(!window._wx||Date.now()-window._wx>18e5){window._wx=Date.now();renderWeather()}
  // stays
  $('#stays').innerHTML=['lss','cabin','pg'].map(k=>{const s=STAY[k];return`<div class="stay"><div class="when" style="background:${s.c}">${esc(s.dates)}<br><span style="font-weight:600">${s.nights} night${s.nights>1?'s':''}</span></div><div><b>${esc(s.n)}</b><span class="small muted">${esc(s.where)}</span>${stayLinks(s)}</div><div class="amt">${usd(s.p)}<small>${esc(s.due||'booked')}</small></div></div>`}).join('');
  // both love
@@ -746,11 +757,39 @@ $('#packform').addEventListener('submit',e=>{e.preventDefault();const v=$('#p-ne
 $('#e-date').value=colToday();
 route();renderAll();if(me)setMe(me);else setTimeout(()=>{if(!me&&KEY)$('#ask').classList.add('on')},600);
 const dot=$('#sdot');
-function setDot(ok){dot.classList.toggle('live',ok);dot.title=ok?'Live. Changes sync for both of you.':'Not syncing right now. Changes stay on this device.'}
+function setDot(ok){document.body.classList.toggle('offline',!ok&&!navigator.onLine);dot.classList.toggle('live',ok);dot.title=ok?'Live. Changes sync for both of you.':'Not syncing right now. Changes stay on this device.'}
 let loading=false;
+
+/* ---------- driver card ---------- */
+function drvPlaces(){return[
+ [STAY.lss&&STAY.lss.n||'Laureles Selection Suites',STAY.lss&&STAY.lss.where||'Laureles, Medellín'],
+ [STAY.pg&&STAY.pg.n||'Hotel Provenza Garden',STAY.pg&&STAY.pg.where||'Provenza, Medellín'],
+ ['La Gloria Garden Cabin #2','Jardín, Antioquia (exact address is in the Airbnb reservation)'],
+ ['Aeropuerto José María Córdova (MDE)','Rionegro, Antioquia'],
+ ['Terminal del Norte (buses to Jardín)','Medellín']]}
+$('#drvbtn').addEventListener('click',()=>{$('#drvlist').innerHTML=drvPlaces().map(([n,w])=>`<div class="d"><b>${esc(n)}</b><div class="big2">Buenas, llévenos a ${esc(n)}, por favor.</div><span class="small muted">${esc(w)}</span><div style="margin-top:6px"><a class="small" href="${maps(n+' '+w)}" target="_blank" rel="noopener">Open in Maps</a></div></div>`).join('');$('#drv').classList.add('on')});
+$('#drvx').addEventListener('click',()=>$('#drv').classList.remove('on'));
+/* ---------- weather ---------- */
+async function renderWeather(){
+ const el=$('#wxcard');if(!el||!READY)return;
+ const last=dayISO(DAYS.length-1),first=dayISO(0),today=colToday();
+ const note='Expect warm days, cooler evenings (more so in Jardín) and a fair chance of afternoon rain.';
+ const away=dnum(first)-dnum(today);
+ if(away>15||dnum(last)<dnum(today)){el.innerHTML=`<h3>Weather</h3><p class="muted small">The real forecast shows up here about two weeks before the trip. ${note}</p>`;return}
+ try{
+  const sd=dnum(first)<dnum(today)?today:first;
+  const one=async(la,lo)=>{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FBogota&start_date=${sd}&end_date=${last}`);if(!r.ok)throw 0;return(await r.json()).daily};
+  const [m,j]=await Promise.all([one(6.2442,-75.5812),one(5.5992,-75.8186)]);
+  const f=c=>Math.round(c*9/5+32);
+  const row=(t,d)=>`<b style="margin-top:8px;display:block">${t}</b><div class="wx" style="grid-template-columns:repeat(${Math.min(d.time.length,5)},1fr)">${d.time.slice(0,5).map((x,i)=>`<div>${new Date(x+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',timeZone:'UTC'})}<b>${f(d.temperature_2m_max[i])}°F</b>${Math.round(d.temperature_2m_max[i])}°C<br>${d.precipitation_probability_max[i]}% rain</div>`).join('')}</div>`;
+  el.innerHTML=`<h3>Weather</h3>${row('Medellín',m)}${row('Jardín',j)}<p class="muted small" style="margin-top:8px">Highs, from Open-Meteo.</p>`;
+ }catch(e){el.innerHTML=`<h3>Weather</h3><p class="muted small">Couldn't load the forecast right now. ${note}</p>`}
+}
 async function pull(){if(!KEY||loading)return;loading=true;try{const rows=await api('/trip_docs?select=col,id,data');const N={};COLS.forEach(c=>N[c]={});rows.forEach(x=>{if(N[x.col])N[x.col][x.id]=x.data;else if(x.col==='trip'&&x.id==='content'&&JSON.stringify(x.data)!==localStorage.getItem('colombia-site-content')){applyContent(x.data);$('#plan').dataset.built=''}});
  COLS.forEach(c=>{for(const id in S[c]){if(pending[c+'/'+id])N[c][id]=S[c][id]}});
  const changed=true;COLS.forEach(c=>S[c]=N[c]);keepLocal();if(changed)renderAll();live=true;setDot(true)}catch(e){setDot(false)}finally{loading=false}}
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('online',()=>document.body.classList.remove('offline'));addEventListener('offline',()=>document.body.classList.add('offline'));
 if(KEY){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});addEventListener('focus',pull)}
 else{$('#gate').classList.add('on')}
 $('#gateform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gatein').value.trim();const m=v.match(/trip=([A-Za-z0-9]+)/);KEY=m?m[1]:v;if(!KEY)return;try{localStorage.setItem('colombia-key',KEY)}catch(x){}$('#gate').classList.remove('on');pull();if(!me)$('#ask').classList.add('on')});
