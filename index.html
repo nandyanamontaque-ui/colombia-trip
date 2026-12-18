@@ -304,6 +304,11 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
    <p class="muted small">Sat Mar 6. You both take off early. Dyana lands first and has the day; Simon lands in the evening after a stop in Bogotá.</p>
    <div class="lanes" id="lanes"></div>
   </div>
+  <div class="card span">
+   <h3>Departure day, in Medellín time</h3>
+   <p class="muted small">Mon Mar 15. Dyana flies first, nonstop to Miami. Simon's flight is later and goes via Bogotá.</p>
+   <div class="lanes" id="lanes2"></div>
+  </div>
   <div class="card">
    <h3>Where we sleep</h3>
    <div class="stays" id="stays"></div>
@@ -557,7 +562,15 @@ function renderLanes(){
   <div class="lane"><span class="who" style="color:var(--dy)">Dyana</span><div class="track">${seg(5.08,8.42,'var(--dy)','#fff','Flying')}${seg(8.42,18.75,'rgba(255,92,138,.25)','inherit','In Medellín')}${seg(18.75,24,'var(--yel)','#1d1633','Together')}${now}</div></div>
   <div class="lane"><span class="who" style="color:var(--si)">Simon</span><div class="track">${seg(5.42,18.75,'var(--si)','#fff','Flying, via Bogotá')}${seg(18.75,24,'var(--yel)','#1d1633','Together')}${now}</div></div>
   <div class="ticks"><span>4 AM</span><span>8 AM</span><span>noon</span><span>4 PM</span><span>8 PM</span><span>midnight</span></div>
-  <p class="muted small">Simon leaves Buenos Aires at 7:25 AM his time, which is 5:25 AM in Medellín.</p>`}
+  <p class="muted small">Simon leaves Buenos Aires at 7:25 AM his time, which is 5:25 AM in Medellín.</p>`;
+ let now2='';
+ if(tripIdx()===9){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Bogota',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value+(+p.find(x=>x.type==='minute').value)/60;if(h>=s&&h<=e)now2=`<span class="nowline" style="left:${pos(h)}%"></span>`}catch(x){}}
+ const tg=(a,b)=>seg(a,b,'var(--yel)','#1d1633','Together');
+ $('#lanes2').innerHTML=`
+  <div class="lane"><span class="who" style="color:var(--dy)">Dyana</span><div class="track">${tg(4,8.4)}${seg(8.4,10.92,'rgba(255,92,138,.25)','inherit','Airport')}${seg(10.92,14.5,'var(--dy)','#fff','Flying')}${seg(14.5,24,'rgba(255,92,138,.25)','inherit','Home in Miami')}${now2}</div></div>
+  <div class="lane"><span class="who" style="color:var(--si)">Simon</span><div class="track">${tg(4,8.4)}${seg(8.4,12.67,'rgba(70,130,255,.2)','inherit','Airport')}${seg(12.67,22.5,'var(--si)','#fff','Flying, via Bogotá')}${seg(22.5,24,'rgba(70,130,255,.2)','inherit','Home')}${now2}</div></div>
+  <div class="ticks"><span>4 AM</span><span>8 AM</span><span>noon</span><span>4 PM</span><span>8 PM</span><span>midnight</span></div>
+  <p class="muted small">Dyana lands in Miami at 3:30 PM. Simon lands in Buenos Aires at 12:30 AM on Tue Mar 16 his time, which is 10:30 PM here. The airport times are a guess: head over together about 2.5 hours before Dyana's flight.</p>`}
 
 /* ---------- days ---------- */
 function renderDays(){
