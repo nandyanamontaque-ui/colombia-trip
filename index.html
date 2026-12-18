@@ -440,7 +440,7 @@ body.offline #offbar{display:block}
    <ul class="checks" id="packlist"></ul>
    <form id="packform" style="display:flex;gap:8px;margin-top:12px"><input id="p-new" maxlength="60" placeholder="Add to this list" aria-label="New packing item"><button class="btn" type="submit">Add</button></form>
   </div>
-  <div class="card span">
+  <div class="card span" id="bookings" style="scroll-margin-top:90px">
    <h3>Booking details</h3>
    <div class="vault grid g2" id="vault"></div>
   </div>
@@ -672,7 +672,7 @@ function renderPrep(){
 const SK=()=>['lss','cabin','pg'].filter(k=>STAY[k]).concat(Object.keys(STAY).filter(k=>!['lss','cabin','pg'].includes(k)));
 function renderKey(){
  const cp=v=>`<button class="copy" data-copy="${esc(v)}">Copy</button>`;
- $('#keyinfo').innerHTML=`<h3>Key info <a href="#prep" class="link" style="margin-left:auto">All booking details</a></h3>
+ $('#keyinfo').innerHTML=`<h3>Key info <a href="#prep-bookings" class="link" style="margin-left:auto">All booking details</a></h3>
  <div class="kgrid">${VAULT.map(f=>`<div class="kbox"><b>${esc(f.h)}</b>${f.rows.map(([k,v])=>`<div class="krow"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('')}<div class="krow"><span>Expedia</span><span>${esc(f.num)} ${cp(f.num)}</span></div></div>`).join('')}</div>
  <div class="kgrid" style="margin-top:12px">${SK().map(k=>{const s=STAY[k];return`<div class="kbox"><b>${esc(s.n)}</b><div class="krow"><span>Dates</span><span>${esc(s.dates)}</span></div><div class="krow"><span>Address</span><span>${esc(s.where)}</span></div>${stayLinks(s)}</div>`}).join('')}</div>`}
 function renderVault(){
@@ -697,10 +697,10 @@ function renderAll(){
 
 /* ---------- routing ---------- */
 const VIEWS=['home','days','ideas','money','prep'];
-function route(){const h=(location.hash||'#home').slice(1),v=VIEWS.includes(h)?h:'home';
+function route(){const h=(location.hash||'#home').slice(1).split('-')[0],v=VIEWS.includes(h)?h:'home';
  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
  $$('#tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();const sub=(location.hash||'').split('-')[1],t=sub&&document.getElementById(sub);if(t)requestAnimationFrame(()=>t.scrollIntoView({behavior:'smooth',block:'start'}));else scrollTo(0,0)});
 function goDay(i){location.hash='#days';route();requestAnimationFrame(()=>{const el=$('#day-'+i);if(el)el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})})}
 
 /* ---------- who ---------- */
