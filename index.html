@@ -327,13 +327,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
    </div>
    <p class="muted small" style="margin-top:6px" id="cv-note"></p>
   </div>
-  <div class="card share">
-   <h3>Send this to Simon</h3>
-   <p class="muted">This planner is your own little website. Anyone with your trip link can open it and add ideas, hearts and expenses, so only send it to Simon. No accounts or apps needed.</p>
-   <p style="margin-top:12px"><button class="btn y" id="sharebtn" type="button">Share our trip link</button></p>
-   <p class="muted small" style="margin-top:10px">When he opens it, he taps "Simon" up top so his hearts and expenses are his.</p>
   </div>
- </div>
 </section>
 
 <!-- DAYS -->
@@ -395,7 +389,7 @@ label.f{display:grid;gap:4px;font-size:14px;font-weight:700}
    </form>
   </div>
   <div class="card">
-   <h3>Spent so far <span class="seg2" id="efilt" style="margin-left:auto"><button data-ef="all" aria-pressed="true">All</button><button data-ef="dyana" aria-pressed="false">Dyana</button><button data-ef="simon" aria-pressed="false">Simon</button></span></h3>
+   <h3>Spent so far</h3>
    <p class="muted small" id="etotals"></p>
    <ul class="exp" id="explist"></ul>
   </div>
@@ -542,7 +536,7 @@ function renderHome(){
  // lanes
  renderLanes();
  // stays
- $('#stays').innerHTML=['lss','cabin','pg'].map(k=>{const s=STAY[k];return`<div class="stay"><div class="when" style="background:${s.c}">${esc(s.dates)}<br><span style="font-weight:600">${s.nights} night${s.nights>1?'s':''}</span></div><div><b>${esc(s.n)}</b><span class="small muted">${esc(s.where)}</span>${stayLinks(s)}</div><div class="amt">${usd(s.p)}<small>${k==='pg'?'pay there':k==='cabin'?'Feb 18':'booked'}</small></div></div>`}).join('');
+ $('#stays').innerHTML=['lss','cabin','pg'].map(k=>{const s=STAY[k];return`<div class="stay"><div class="when" style="background:${s.c}">${esc(s.dates)}<br><span style="font-weight:600">${s.nights} night${s.nights>1?'s':''}</span></div><div><b>${esc(s.n)}</b><span class="small muted">${esc(s.where)}</span>${stayLinks(s)}</div><div class="amt">${usd(s.p)}<small>${esc(s.due||'booked')}</small></div></div>`}).join('');
  // both love
  const bl=ideas().filter(bothLove);
  $('#bothlist').innerHTML=bl.length?`<div class="pinned">${bl.map(pinHTML).join('')}</div>`:`<p class="empty">Nothing yet. Heart ideas in the Ideas tab. When you both heart one, it shows here.</p>`;
@@ -619,7 +613,7 @@ function renderMoney(){
  // expenses
  const all=exps(),list=all.filter(e=>EF==='all'||e.who===EF);
  const tot=w=>all.filter(e=>e.who===w).reduce((a,e)=>a+num(e.usd),0);
- $('#etotals').textContent=all.length?`Dyana ${usd(tot('dyana'))} · Simon ${usd(tot('simon'))}`:'';
+ $('#etotals').textContent=all.length?`${all.length} expense${all.length>1?'s':''}, ${usd(m.sp)} together`:'';
  $('#explist').innerHTML=list.length?list.map(e=>`<li><span class="who-dot" style="background:${e.who==='simon'?'var(--si)':'var(--dy)'}" title="${esc(NAME[e.who]||'')}">${e.who==='simon'?'S':'D'}</span><div><b>${esc(e.t)}</b><div class="muted small">${esc(e.cat||'Other')} · ${esc(fmtDate(e.date))}</div></div><div class="amt">${usd(num(e.usd))}${e.cur==='COP'?`<small>${cop(e.amt)}</small>`:''}</div><button class="x" data-edel="${esc(e.id)}" aria-label="Remove ${esc(e.t)}">×</button></li>`).join(''):`<li style="display:block"><p class="empty">Nothing logged yet. Add the first coffee.</p></li>`;
  $('#booklist').innerHTML=BOOKED.map(b=>`<li><span class="who-dot" style="background:var(--blu)">✓</span><div><b>${esc(b.t)}</b><div class="muted small">${esc(b.s)}</div></div><div class="amt">${usd(b.p)}<small>${esc(b.st)}</small></div><span></span></li>`).join('');
  // plan rows (build once)
@@ -747,7 +741,6 @@ async function pull(){if(!KEY||loading)return;loading=true;try{const rows=await 
 if(KEY){pull();setInterval(()=>{if(document.visibilityState==='visible')pull()},8000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});addEventListener('focus',pull)}
 else{$('#gate').classList.add('on')}
 $('#gateform').addEventListener('submit',e=>{e.preventDefault();const v=$('#gatein').value.trim();const m=v.match(/trip=([A-Za-z0-9]+)/);KEY=m?m[1]:v;if(!KEY)return;try{localStorage.setItem('colombia-key',KEY)}catch(x){}$('#gate').classList.remove('on');pull();if(!me)$('#ask').classList.add('on')});
-$('#sharebtn').addEventListener('click',()=>{const link=location.origin+location.pathname+'?trip='+KEY;(navigator.share?navigator.share({title:'Our Colombia trip',url:link}).catch(()=>{}):navigator.clipboard.writeText(link).then(()=>toast('Link copied')))});
 setInterval(()=>{if(tripIdx()===0)renderLanes()},60000);
 })();
 </script>
